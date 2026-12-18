@@ -16,13 +16,21 @@ allowBuilds:
 # the same major; drop an entry once its parent depends on the fixed version.
 overrides:
   # via @hookform/resolvers > ajv
-  fast-uri@<3.1.7: ^3.1.7
+  fast-uri@<3.1.9: ^3.1.9
   # via eslint-plugin-boundaries (lint only)
   handlebars@<4.7.10: ^4.7.10
   # via orval > @scalar/json-magic (codegen only)
   undici@>=7.18.0 <7.30.1: ^7.30.1
   # via orval > typedoc (codegen only)
   markdown-it@<14.3.3: ^14.3.3
+  # via eslint (lint only)
+  cross-spawn@<7.1.1: ^7.1.1
+  # via @tailwindcss/vite and vite (dev server and build tooling)
+  vite@<7.3.8: ^7.3.8
+  # via @tanstack/react-router > router-core
+  seroval@<1.6.11: ^1.6.11
+  # via @testing-library/jest-dom > vitest (tests only)
+  '@vitest/mocker@<4.1.12': ^4.1.12
 
 auditConfig:
   ignoreGhsas:
