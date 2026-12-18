@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { KeyRound, Pencil, Trash2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { clinicQueries } from '@/entities/clinic'
 import type { Doctor } from '@/entities/doctor'
 import { doctorQueries } from '@/entities/doctor'
 import { DoctorTypeBadge, doctorTypeToneOf } from '@/entities/doctor-type'
@@ -13,7 +12,6 @@ import { CompensationDialog } from '@/features/doctor-compensation-set'
 import { CreateDoctorDialog } from '@/features/doctor-create'
 import { DeleteDoctorDialog } from '@/features/doctor-delete'
 import { EditDoctorDialog } from '@/features/doctor-edit'
-import { DoctorMoneySwitch, DoctorsMoneySwitch } from '@/features/doctor-money-access'
 import { InactiveStaffList } from '@/features/staff-reactivate'
 import { currentMonth } from '@/shared/lib/calendarMonth'
 import {
@@ -55,10 +53,6 @@ export function DoctorTable({ clinicId }: DoctorTableProps) {
   // UX only: the server leaves terms out of the rows and refuses changes without these.
   const seesPay = useCan('payroll:view')
   const managesPay = useCan('payroll:manage')
-  // Owner-only on the server (`clinic:manage`); admins never see the switches.
-  const managesMoney = useCan('clinic:manage')
-  const clinicQuery = useQuery({ ...clinicQueries.mine(clinicId), enabled: managesMoney })
-  const doctorsSeeMoney = clinicQuery.data?.doctorsSeeMoney ?? true
   const [deleting, setDeleting] = useState<Doctor | null>(null)
   const [showingBot, setShowingBot] = useState<Doctor | null>(null)
 
@@ -74,8 +68,6 @@ export function DoctorTable({ clinicId }: DoctorTableProps) {
           {t('admin:doctor.create')}
         </Button>
       </div>
-
-      {managesMoney ? <DoctorsMoneySwitch clinicId={clinicId} /> : null}
 
       <QueryBoundary
         empty={
@@ -99,7 +91,7 @@ export function DoctorTable({ clinicId }: DoctorTableProps) {
         )}
         loading={
           <Table density="comfortable">
-            <TableSkeleton columns={4 + (seesPay ? 1 : 0) + (managesMoney ? 1 : 0)} rows={4} />
+            <TableSkeleton columns={4 + (seesPay ? 1 : 0)} rows={4} />
           </Table>
         }
         query={query}
@@ -112,7 +104,6 @@ export function DoctorTable({ clinicId }: DoctorTableProps) {
                 <TableHead>{t('admin:doctor.type')}</TableHead>
                 <TableHead>{t('admin:doctor.contact')}</TableHead>
                 {seesPay ? <TableHead>{t('admin:doctor.pay')}</TableHead> : null}
-                {managesMoney ? <TableHead>{t('admin:doctor.money.column')}</TableHead> : null}
                 <TableHead align="right">{t('common:action.edit')}</TableHead>
               </TableRow>
             </TableHeader>
@@ -174,15 +165,6 @@ export function DoctorTable({ clinicId }: DoctorTableProps) {
                         ) : (
                           <CompensationBadge compensation={doctor.currentPay} />
                         )}
-                      </TableCell>
-                    ) : null}
-                    {managesMoney ? (
-                      <TableCell>
-                        <DoctorMoneySwitch
-                          clinicId={clinicId}
-                          disabled={!doctorsSeeMoney}
-                          doctor={doctor}
-                        />
                       </TableCell>
                     ) : null}
                     <TableCell align="right">
