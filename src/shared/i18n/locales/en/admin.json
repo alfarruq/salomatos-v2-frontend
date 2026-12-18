@@ -34,15 +34,6 @@
     "newPassword": "New password",
     "passwordKeep": "Leave empty to keep the current password.",
     "pay": "Pay terms",
-    "money": {
-      "column": "Finance",
-      "shown": "Visible",
-      "hidden": "Hidden",
-      "allLabel": "Doctors see finance",
-      "allOnHint": "Turn it on or off per doctor in the table below.",
-      "allOffHint": "No doctor sees prices, payments or totals. Patient debt stays visible.",
-      "error": "Could not save. Try again."
-    },
     "contact": "Contact"
   },
   "service": {
@@ -121,15 +112,6 @@
     "editTitle": "Edit admin",
     "editDescription": "Change the admin's details or set a new password. A new password signs them out everywhere.",
     "editFailed": "Could not save the changes. Try again.",
-    "money": {
-      "column": "Finance",
-      "seesLabel": "Sees finance",
-      "debtsOnlyLabel": "Debts only",
-      "allLabel": "Administrators see finance",
-      "allOnHint": "Set each administrator separately in the table below. The Finance section is never open to an administrator.",
-      "allOffHint": "No administrator sees any money figure, not even debts.",
-      "error": "Could not save. Try again."
-    },
     "contact": "Contact"
   },
   "staff": {

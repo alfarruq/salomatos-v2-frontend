@@ -3,15 +3,9 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type Administrator, administratorQueries } from '@/entities/administrator'
-import { clinicQueries } from '@/entities/clinic'
-import { useCan } from '@/entities/session'
 import { CreateAdministratorDialog } from '@/features/administrator-create'
 import { DeleteAdministratorDialog } from '@/features/administrator-delete'
 import { EditAdministratorDialog } from '@/features/administrator-edit'
-import {
-  AdministratorMoneySwitches,
-  AdministratorsMoneySwitch,
-} from '@/features/administrator-money-access'
 import { InactiveStaffList } from '@/features/staff-reactivate'
 import {
   Avatar,
@@ -49,9 +43,6 @@ export function AdministratorTable({ clinicId }: AdministratorTableProps) {
 
   const query = useQuery(administratorQueries.list(clinicId))
   const inactiveQuery = useQuery(administratorQueries.inactive(clinicId))
-  const managesMoney = useCan('clinic:manage')
-  const clinicQuery = useQuery({ ...clinicQueries.mine(clinicId), enabled: managesMoney })
-  const adminsSeeMoney = clinicQuery.data?.adminsSeeMoney ?? true
 
   return (
     // As wide as its content (never the full width of a large monitor), but never wider than the screen.
@@ -62,8 +53,6 @@ export function AdministratorTable({ clinicId }: AdministratorTableProps) {
           {t('admin:administrator.create')}
         </Button>
       </div>
-
-      {managesMoney ? <AdministratorsMoneySwitch clinicId={clinicId} /> : null}
 
       <QueryBoundary
         empty={
@@ -87,7 +76,7 @@ export function AdministratorTable({ clinicId }: AdministratorTableProps) {
         )}
         loading={
           <Table density="comfortable">
-            <TableSkeleton columns={3 + (managesMoney ? 1 : 0)} rows={3} />
+            <TableSkeleton columns={3} rows={3} />
           </Table>
         }
         query={query}
@@ -98,9 +87,6 @@ export function AdministratorTable({ clinicId }: AdministratorTableProps) {
               <TableRow>
                 <TableHead>{t('admin:administrator.fullName')}</TableHead>
                 <TableHead>{t('admin:administrator.contact')}</TableHead>
-                {managesMoney ? (
-                  <TableHead>{t('admin:administrator.money.column')}</TableHead>
-                ) : null}
                 <TableHead align="right">{t('common:action.edit')}</TableHead>
               </TableRow>
             </TableHeader>
@@ -136,15 +122,6 @@ export function AdministratorTable({ clinicId }: AdministratorTableProps) {
                       )}
                     </div>
                   </TableCell>
-                  {managesMoney ? (
-                    <TableCell>
-                      <AdministratorMoneySwitches
-                        administrator={administrator}
-                        clinicId={clinicId}
-                        disabled={!adminsSeeMoney}
-                      />
-                    </TableCell>
-                  ) : null}
                   <TableCell align="right">
                     <div className="flex justify-end gap-1">
                       <Button

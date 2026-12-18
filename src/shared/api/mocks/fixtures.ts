@@ -132,8 +132,7 @@ const ADMIN_PERMISSIONS = OWNER_PERMISSIONS.filter(
       'statistics:view_all',
       'staff:manage_owners',
       'audit:view',
-      // Moliya is the owner's: admins reach no report, expense or payments journal.
-      'finance:view',
+      // Reports, expenses and pay are the owner's; admins keep the debtors list and payments.
       'report:view',
       'expense:view',
       'expense:manage',
