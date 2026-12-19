@@ -92,7 +92,7 @@
     "summary": "{{from}}–{{to}} of {{count}}"
   },
   "detail": {
-    "backToList": "← All patients",
+    "backToList": "← Back",
     "notFound": "Patient not found",
     "notFoundBody": "This link points to a patient that does not exist.",
     "birthDateWithAge": "{{date}} ({{age}})",

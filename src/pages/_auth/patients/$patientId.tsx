@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   Archive,
   Building2,
@@ -44,6 +44,7 @@ import { cn } from '@/shared/lib/cn'
 import { formatSom } from '@/shared/lib/money'
 import {
   Alert,
+  BackLink,
   Button,
   Card,
   ErrorState,
@@ -135,9 +136,7 @@ function PatientDetailPage() {
       {(patient) => (
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link className="text-callout text-accent-text hover:underline" to="/patients">
-              {t('patients:detail.backToList')}
-            </Link>
+            <BackLink fallbackTo="/patients">{t('patients:detail.backToList')}</BackLink>
 
             <div className="flex flex-wrap gap-2">
               {/* UX only — Django decides what may actually be written (§9.1). */}

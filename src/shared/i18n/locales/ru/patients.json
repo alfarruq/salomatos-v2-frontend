@@ -92,7 +92,7 @@
     "summary": "{{from}}–{{to}} из {{count}}"
   },
   "detail": {
-    "backToList": "← Все пациенты",
+    "backToList": "← Назад",
     "notFound": "Пациент не найден",
     "notFoundBody": "Эта ссылка ведёт на несуществующего пациента.",
     "birthDateWithAge": "{{date}} ({{age}})",
