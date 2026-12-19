@@ -40,7 +40,7 @@ export function TreatmentDetailDialog({
       footer={
         treatment.status === 'voided' ? null : (
           <>
-            <Can permission="procedure:void">
+            <Can permission="procedure:archive">
               <Button onClick={onVoid} variant="secondary">
                 {t('treatments:void.confirm')}
               </Button>

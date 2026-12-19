@@ -34,7 +34,7 @@ export function TreatmentRowActions({
 }: TreatmentRowActionsProps) {
   const { t } = useTranslation(['treatments', 'common'])
   const canManage = useCan('procedure:manage')
-  const canVoid = useCan('procedure:void')
+  const canVoid = useCan('procedure:archive')
   const canTakePayment = useCan('payment:manage')
   const seesMoney = useCan('money:view')
   const { mutate: complete } = useCompleteTreatment(clinicId)

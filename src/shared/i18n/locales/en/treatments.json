@@ -123,12 +123,12 @@
     "inProgress": "In progress"
   },
   "void": {
-    "title": "Void procedure",
-    "description": "“{{type}}”, tooth {{tooth}}. It stays in the history, marked as voided, and no longer counts towards the bill.",
-    "reason": "Reason",
-    "confirm": "Void",
-    "failed": "Could not void the procedure. Please try again.",
-    "forbidden": "You don't have permission to void procedures.",
+    "title": "Delete procedure",
+    "description": "“{{type}}”, tooth {{tooth}}. It goes to the archive and its money stays out of reports. The clinic owner can restore it.",
+    "reason": "Reason (optional)",
+    "confirm": "Delete",
+    "failed": "Could not delete the procedure. Please try again.",
+    "forbidden": "You don't have permission to delete procedures.",
     "countdown": "Procedure will be deleted in {{seconds}}s",
     "quickReason": "Deleted from the procedures list",
     "done": "Procedure deleted"

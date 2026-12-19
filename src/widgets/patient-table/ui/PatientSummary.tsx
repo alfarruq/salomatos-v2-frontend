@@ -1,5 +1,5 @@
 import { type UseQueryResult, useQuery } from '@tanstack/react-query'
-import { Archive, Users, Wallet } from 'lucide-react'
+import { Users, Wallet } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { defaultPatientFilters, patientQueries } from '@/entities/patient'
@@ -9,7 +9,7 @@ import type { Page } from '@/shared/api/pagination'
 import { Card, Skeleton } from '@/shared/ui'
 
 /**
- * Three counts above the patient list.
+ * Two counts above the patient list.
  *
  * Every figure is the `count` of a first page the list endpoints already
  * serve, so no stats endpoint is needed. The active count shares its cache
@@ -20,9 +20,6 @@ export function PatientSummary({ clinicId }: { clinicId: string }) {
   const canSeeMoney = useCan('finance:view')
 
   const total = useQuery(patientQueries.list(clinicId, defaultPatientFilters))
-  const archived = useQuery(
-    patientQueries.list(clinicId, { ...defaultPatientFilters, archived: true }),
-  )
   // A doctor without billing rights would only get a 403 for this one.
   const debtors = useQuery({
     ...paymentQueries.debtors(clinicId, { page: 1 }),
@@ -30,13 +27,8 @@ export function PatientSummary({ clinicId }: { clinicId: string }) {
   })
 
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-2">
       <SummaryTile icon={<Users className="size-5" />} label={t('summary.total')} query={total} />
-      <SummaryTile
-        icon={<Archive className="size-5" />}
-        label={t('summary.archived')}
-        query={archived}
-      />
       {canSeeMoney ? (
         <SummaryTile
           icon={<Wallet className="size-5" />}

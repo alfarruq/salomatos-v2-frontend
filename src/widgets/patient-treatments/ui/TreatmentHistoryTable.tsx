@@ -179,7 +179,7 @@ export function TreatmentHistoryTable({
                             {t('treatments:table.actionDetail')}
                           </DropdownMenuItem>
                           {isVoided ? null : (
-                            <Can permission="procedure:void">
+                            <Can permission="procedure:archive">
                               <DropdownMenuItem onSelect={() => onVoid(treatment)}>
                                 {t('treatments:void.confirm')}
                               </DropdownMenuItem>

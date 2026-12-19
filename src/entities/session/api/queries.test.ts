@@ -40,7 +40,10 @@ describe('fetchSession', () => {
 
     expect(admin.permissions.has('patient:archive')).toBe(true)
     expect(doctor.permissions.has('procedure:manage')).toBe(true)
-    expect(doctor.permissions.has('patient:archive')).toBe(false)
+    // A doctor "deletes" their own patients into the owner's archive; only the owner reads it.
+    expect(doctor.permissions.has('patient:archive')).toBe(true)
+    expect(doctor.permissions.has('archive:view')).toBe(false)
+    expect(admin.permissions.has('archive:view')).toBe(false)
   })
 
   it('falls back to the first branch when no scope was chosen', async () => {

@@ -24,6 +24,7 @@ import { Route as AuthFinancePayrollRouteImport } from './pages/_auth/finance/pa
 import { Route as AuthFinanceRecurringRouteImport } from './pages/_auth/finance/recurring'
 import { Route as AuthManageIndexRouteImport } from './pages/_auth/manage/index'
 import { Route as AuthManageAdminsRouteImport } from './pages/_auth/manage/admins'
+import { Route as AuthManageArchiveRouteImport } from './pages/_auth/manage/archive'
 import { Route as AuthManageBotRouteImport } from './pages/_auth/manage/bot'
 import { Route as AuthManageBranchesRouteImport } from './pages/_auth/manage/branches'
 import { Route as AuthManageClinicRouteImport } from './pages/_auth/manage/clinic'
@@ -109,6 +110,11 @@ const AuthManageAdminsRoute = AuthManageAdminsRouteImport.update({
   path: '/admins',
   getParentRoute: () => AuthManageRoute,
 } as any)
+const AuthManageArchiveRoute = AuthManageArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
+  getParentRoute: () => AuthManageRoute,
+} as any)
 const AuthManageBotRoute = AuthManageBotRouteImport.update({
   id: '/bot',
   path: '/bot',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/finance/payroll': typeof AuthFinancePayrollRoute
   '/finance/recurring': typeof AuthFinanceRecurringRoute
   '/manage/admins': typeof AuthManageAdminsRoute
+  '/manage/archive': typeof AuthManageArchiveRoute
   '/manage/bot': typeof AuthManageBotRoute
   '/manage/branches': typeof AuthManageBranchesRoute
   '/manage/clinic': typeof AuthManageClinicRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/finance/payroll': typeof AuthFinancePayrollRoute
   '/finance/recurring': typeof AuthFinanceRecurringRoute
   '/manage/admins': typeof AuthManageAdminsRoute
+  '/manage/archive': typeof AuthManageArchiveRoute
   '/manage/bot': typeof AuthManageBotRoute
   '/manage/branches': typeof AuthManageBranchesRoute
   '/manage/clinic': typeof AuthManageClinicRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/_auth/finance/payroll': typeof AuthFinancePayrollRoute
   '/_auth/finance/recurring': typeof AuthFinanceRecurringRoute
   '/_auth/manage/admins': typeof AuthManageAdminsRoute
+  '/_auth/manage/archive': typeof AuthManageArchiveRoute
   '/_auth/manage/bot': typeof AuthManageBotRoute
   '/_auth/manage/branches': typeof AuthManageBranchesRoute
   '/_auth/manage/clinic': typeof AuthManageClinicRoute
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/finance/payroll'
     | '/finance/recurring'
     | '/manage/admins'
+    | '/manage/archive'
     | '/manage/bot'
     | '/manage/branches'
     | '/manage/clinic'
@@ -276,6 +286,7 @@ export interface FileRouteTypes {
     | '/finance/payroll'
     | '/finance/recurring'
     | '/manage/admins'
+    | '/manage/archive'
     | '/manage/bot'
     | '/manage/branches'
     | '/manage/clinic'
@@ -303,6 +314,7 @@ export interface FileRouteTypes {
     | '/_auth/finance/payroll'
     | '/_auth/finance/recurring'
     | '/_auth/manage/admins'
+    | '/_auth/manage/archive'
     | '/_auth/manage/bot'
     | '/_auth/manage/branches'
     | '/_auth/manage/clinic'
@@ -431,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthManageAdminsRouteImport
       parentRoute: typeof AuthManageRoute
     }
+    '/_auth/manage/archive': {
+      id: '/_auth/manage/archive'
+      path: '/archive'
+      fullPath: '/manage/archive'
+      preLoaderRoute: typeof AuthManageArchiveRouteImport
+      parentRoute: typeof AuthManageRoute
+    }
     '/_auth/manage/bot': {
       id: '/_auth/manage/bot'
       path: '/bot'
@@ -526,6 +545,7 @@ const AuthFinanceRouteWithChildren = AuthFinanceRoute._addFileChildren(
 
 interface AuthManageRouteChildren {
   AuthManageAdminsRoute: typeof AuthManageAdminsRoute
+  AuthManageArchiveRoute: typeof AuthManageArchiveRoute
   AuthManageBotRoute: typeof AuthManageBotRoute
   AuthManageBranchesRoute: typeof AuthManageBranchesRoute
   AuthManageClinicRoute: typeof AuthManageClinicRoute
@@ -537,6 +557,7 @@ interface AuthManageRouteChildren {
 
 const AuthManageRouteChildren: AuthManageRouteChildren = {
   AuthManageAdminsRoute: AuthManageAdminsRoute,
+  AuthManageArchiveRoute: AuthManageArchiveRoute,
   AuthManageBotRoute: AuthManageBotRoute,
   AuthManageBranchesRoute: AuthManageBranchesRoute,
   AuthManageClinicRoute: AuthManageClinicRoute,

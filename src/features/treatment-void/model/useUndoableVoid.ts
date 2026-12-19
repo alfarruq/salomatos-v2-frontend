@@ -7,8 +7,7 @@ const COUNTDOWN_SECONDS = 5
 
 /**
  * "O'chirish" from a list row: a visible countdown with an undo, then the
- * void goes to the server. Still a void, never a delete — the row stays in
- * the history, struck through (money is append-only).
+ * archive call goes to the server. Never a hard delete: the owner can restore it.
  */
 export function useUndoableVoid(
   clinicId: string,

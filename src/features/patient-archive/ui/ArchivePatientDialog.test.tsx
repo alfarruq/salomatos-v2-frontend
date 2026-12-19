@@ -49,19 +49,35 @@ describe('ArchivePatientDialog', () => {
     })
     const onArchived = renderDialog()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Arxivlash' }))
+    await userEvent.click(await screen.findByRole('button', { name: "O'chirish" }))
 
     await waitFor(() => expect(onArchived).toHaveBeenCalledTimes(1))
     expect(methods).toEqual([`POST /api/v1/patients/${PATIENT.id}/archive/`])
   })
 
-  it('says so when the role may not archive', async () => {
-    signInAs('doctor')
+  it('sends the optional reason, and nothing is required', async () => {
+    let body: unknown
+    server.events.on('request:start', async ({ request }) => {
+      if (request.method === 'POST') body = await request.clone().json()
+    })
     const onArchived = renderDialog()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Arxivlash' }))
+    await userEvent.type(await screen.findByRole('textbox'), 'Ikki marta kiritilgan')
+    await userEvent.click(screen.getByRole('button', { name: "O'chirish" }))
 
-    expect(await screen.findByText("Bemorlarni arxivlashga ruxsatingiz yo'q.")).toBeInTheDocument()
+    await waitFor(() => expect(onArchived).toHaveBeenCalledTimes(1))
+    expect(body).toEqual({ reason: 'Ikki marta kiritilgan' })
+  })
+
+  it('says so when the server refuses', async () => {
+    server.use(
+      http.post('/api/v1/patients/:id/archive/', () => HttpResponse.json({}, { status: 403 })),
+    )
+    const onArchived = renderDialog()
+
+    await userEvent.click(await screen.findByRole('button', { name: "O'chirish" }))
+
+    expect(await screen.findByText("Bemorlarni o'chirishga ruxsatingiz yo'q.")).toBeInTheDocument()
     expect(onArchived).not.toHaveBeenCalled()
   })
 
@@ -71,7 +87,7 @@ describe('ArchivePatientDialog', () => {
     )
     renderDialog()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Arxivlash' }))
+    await userEvent.click(await screen.findByRole('button', { name: "O'chirish" }))
 
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })
