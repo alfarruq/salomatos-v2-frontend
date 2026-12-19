@@ -92,7 +92,7 @@
     "summary": "{{count}} тадан {{from}}–{{to}}"
   },
   "detail": {
-    "backToList": "← Барча беморлар",
+    "backToList": "← Орқага",
     "notFound": "Бемор топилмади",
     "notFoundBody": "Бу ҳавола мавжуд бўлмаган беморга ишора қилади.",
     "birthDateWithAge": "{{date}} ({{age}})",
