@@ -49,7 +49,6 @@ export interface PatientFilters {
   search: string
   /** A doctor's staff id. */
   doctorId: string | null
-  archived: boolean
   /** Also find people who only booked a visit — the booking dialog's search, not the patient list. */
   includeLeads?: boolean
   /** Only people who booked but are not patients yet — the new-patient dialog's suggestions. */
@@ -60,6 +59,5 @@ export interface PatientFilters {
 export const defaultPatientFilters: PatientFilters = {
   search: '',
   doctorId: null,
-  archived: false,
   page: 1,
 }

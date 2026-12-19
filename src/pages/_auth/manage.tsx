@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect } from '@tanstack/react-router'
-import { Building2, GitBranch, ListPlus, Send, Shapes, UserCog, Users } from 'lucide-react'
+import { Archive, Building2, GitBranch, ListPlus, Send, Shapes, UserCog, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/cn'
 
@@ -23,6 +23,12 @@ const SECTIONS = [
     permission: 'branch:manage',
   },
   { to: '/manage/bot', icon: Send, labelKey: 'admin:nav.bot' },
+  {
+    to: '/manage/archive',
+    icon: Archive,
+    labelKey: 'admin:nav.archive',
+    permission: 'archive:view',
+  },
 ] as const
 
 /**

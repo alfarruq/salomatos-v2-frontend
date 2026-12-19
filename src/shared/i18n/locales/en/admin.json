@@ -7,7 +7,8 @@
     "doctorTypes": "Doctor types",
     "admins": "Admins",
     "bot": "Telegram bot",
-    "branches": "Branches"
+    "branches": "Branches",
+    "archive": "Archive"
   },
   "doctor": {
     "fullName": "Full name",
@@ -163,6 +164,39 @@
       "notMovable": "Some patients have a balance or an unfinished treatment. Settle it in this branch first.",
       "doctorBusy": "The doctor already has an appointment at one of these patients' visit times.",
       "failed": "Could not move the patients. Please try again."
+    }
+  },
+  "archive": {
+    "title": "Archive",
+    "description": "Patients and procedures staff deleted. Their money stays out of reports and statistics. After 30 days their personal data is erased automatically.",
+    "tabPatients": "Patients",
+    "tabProcedures": "Procedures",
+    "emptyPatients": "No patients in the archive",
+    "emptyProcedures": "No procedures in the archive",
+    "colPatient": "Patient",
+    "colProcedure": "Procedure",
+    "colArchived": "Deleted",
+    "colReason": "Reason",
+    "colPaid": "Paid",
+    "colDaysLeft": "Time left",
+    "colActions": "Actions",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "erased": "Data erased",
+    "restore": {
+      "action": "Restore",
+      "done": "Restored",
+      "failed": "Could not restore. Please try again.",
+      "patientFirst": "Restore the patient first."
+    },
+    "erase": {
+      "action": "Erase for good",
+      "title": "Erase for good",
+      "patientBody": "The name, phone, medical records, images and bot login of “{{name}}” will be erased. This cannot be undone. Payment records stay, without a name.",
+      "procedureBody": "The notes of the “{{name}}” procedure will be erased. This cannot be undone.",
+      "confirm": "Erase for good",
+      "failed": "Could not erase. Please try again.",
+      "forbidden": "You don't have permission to erase archive items."
     }
   }
 }

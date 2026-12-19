@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
-import { Activity, Plus, RotateCcw, SlidersHorizontal, UserPlus, UserRound } from 'lucide-react'
+import { Plus, RotateCcw, SlidersHorizontal, UserPlus, UserRound } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { doctorQueries } from '@/entities/doctor'
@@ -48,8 +48,6 @@ interface NewPatientTreatment {
  * needs its own sentinel, distinct from any real doctor id.
  */
 const FILTER_ALL = 'all'
-const ACTIVE = 'active'
-const ARCHIVED = 'archived'
 
 export interface PatientTableProps {
   clinicId: string
@@ -104,26 +102,17 @@ export function PatientTable({
     if (filters.page !== 1) onFiltersChange({ ...filters, page: 1 })
   }
 
-  const handleStatusChange = (value: string) => {
-    onFiltersChange({ ...filters, archived: value === ARCHIVED, page: 1 })
-  }
-
   /** A staff UUID, not patient data (§3) — unlike `search`, this may sit in the URL. */
   const handleDoctorChange = (value: string) => {
     onFiltersChange({ ...filters, doctorId: value === FILTER_ALL ? null : value, page: 1 })
   }
 
-  const hasActiveFilters = search.term !== '' || filters.archived || filters.doctorId !== null
+  const hasActiveFilters = search.term !== '' || filters.doctorId !== null
 
   const handleClearFilters = () => {
     search.clear()
-    onFiltersChange({ archived: false, doctorId: null, page: 1 })
+    onFiltersChange({ doctorId: null, page: 1 })
   }
-
-  const statusOptions = [
-    { value: ACTIVE, label: t('patients:status.active') },
-    { value: ARCHIVED, label: t('patients:status.archived') },
-  ]
 
   const doctorOptions = [
     { value: FILTER_ALL, label: t('patients:filters.doctorAll') },
@@ -188,15 +177,6 @@ export function PatientTable({
                 ) : null}
               </FilterChip>
             ) : null}
-            {statusOptions.map((option) => (
-              <FilterChip
-                isActive={(filters.archived ? ARCHIVED : ACTIVE) === option.value}
-                key={option.value}
-                onClick={() => handleStatusChange(option.value)}
-              >
-                {option.label}
-              </FilterChip>
-            ))}
           </div>
           <Dialog
             footer={
@@ -240,19 +220,6 @@ export function PatientTable({
                 value={search.term}
               />
             </div>
-
-            <label className="sr-only" htmlFor="patient-status-filter">
-              {t('patients:filters.statusLabel')}
-            </label>
-            <Select
-              className="w-auto shrink-0"
-              icon={<Activity className="size-4" />}
-              id="patient-status-filter"
-              onValueChange={handleStatusChange}
-              options={statusOptions}
-              size="sm"
-              value={filters.archived ? ARCHIVED : ACTIVE}
-            />
 
             {/* Not shown — the select's own visible options already say what it
               filters. Kept for assistive tech, which still needs a name for it. */}

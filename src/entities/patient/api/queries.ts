@@ -33,7 +33,6 @@ export const patientKeys = {
 function toQueryString(filters: PatientFilters): string {
   const params = new URLSearchParams()
   if (filters.doctorId !== null) params.set('primary_doctor', filters.doctorId)
-  if (filters.archived) params.set('archived', 'true')
   if (filters.page > 1) params.set('page', String(filters.page))
   const query = params.toString()
   return query === '' ? '' : `?${query}`
@@ -59,7 +58,6 @@ export async function fetchPatients(
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               query: search,
-              include_archived: filters.archived,
               include_leads: filters.includeLeads ?? false,
               ...(filters.onlyLeads === true ? { only_leads: true } : {}),
             }),

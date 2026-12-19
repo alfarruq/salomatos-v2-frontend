@@ -7,7 +7,8 @@
     "doctorTypes": "Shifokor turlari",
     "admins": "Adminlar",
     "bot": "Telegram bot",
-    "branches": "Filiallar"
+    "branches": "Filiallar",
+    "archive": "Arxiv"
   },
   "doctor": {
     "fullName": "F. I. Sh.",
@@ -163,6 +164,39 @@
       "notMovable": "Ba'zi bemorlarning balansi 0 emas yoki davolashi tugallanmagan. Avval shu filialda hisob-kitobni yoping.",
       "doctorBusy": "Shifokorning shu bemorlar qabuli vaqtida boshqa qabuli bor.",
       "failed": "Bemorlarni ko'chirib bo'lmadi. Qayta urinib ko'ring."
+    }
+  },
+  "archive": {
+    "title": "Arxiv",
+    "description": "Xodimlar o'chirgan bemor va muolajalar. Ularning pullari hisobot va statistikaga kirmaydi. 30 kundan keyin shaxsiy ma'lumotlari o'zi o'chadi.",
+    "tabPatients": "Bemorlar",
+    "tabProcedures": "Muolajalar",
+    "emptyPatients": "Arxivda bemor yo'q",
+    "emptyProcedures": "Arxivda muolaja yo'q",
+    "colPatient": "Bemor",
+    "colProcedure": "Muolaja",
+    "colArchived": "O'chirilgan",
+    "colReason": "Sabab",
+    "colPaid": "To'langan",
+    "colDaysLeft": "Qolgan muddat",
+    "colActions": "Amallar",
+    "daysLeft_one": "{{count}} kun qoldi",
+    "daysLeft_other": "{{count}} kun qoldi",
+    "erased": "Ma'lumoti o'chirilgan",
+    "restore": {
+      "action": "Tiklash",
+      "done": "Tiklandi",
+      "failed": "Tiklab bo'lmadi. Qayta urinib ko'ring.",
+      "patientFirst": "Avval bemorni tiklang."
+    },
+    "erase": {
+      "action": "Butunlay o'chirish",
+      "title": "Butunlay o'chirish",
+      "patientBody": "«{{name}}»ning ismi, telefoni, tibbiy yozuvlari, rasmlari va bot kirishi o'chiriladi. Qaytarib bo'lmaydi. Pul yozuvlari ismsiz qoladi.",
+      "procedureBody": "«{{name}}» muolajasining izohlari o'chiriladi. Qaytarib bo'lmaydi.",
+      "confirm": "Butunlay o'chirish",
+      "failed": "O'chirib bo'lmadi. Qayta urinib ko'ring.",
+      "forbidden": "Arxivdan o'chirishga ruxsatingiz yo'q."
     }
   }
 }

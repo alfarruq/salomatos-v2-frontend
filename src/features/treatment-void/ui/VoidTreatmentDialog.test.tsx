@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { HttpResponse, http } from 'msw'
 import { I18nextProvider } from 'react-i18next'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MOCK_PROCEDURES } from '@/shared/api/mocks/fixtures'
@@ -43,13 +44,13 @@ function renderDialog(onVoided = vi.fn()) {
 describe('VoidTreatmentDialog', () => {
   beforeEach(() => signInAs('owner'))
 
-  it('will not void without a reason', async () => {
+  it('needs no reason', async () => {
     renderDialog()
 
-    expect(await screen.findByRole('button', { name: 'Yaroqsiz deb belgilash' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: "O'chirish" })).toBeEnabled()
   })
 
-  it('sends the reason to the void action', async () => {
+  it('sends the reason to the archive action', async () => {
     let body: unknown
     server.events.on('request:start', async ({ request }) => {
       if (request.method === 'POST') body = await request.clone().json()
@@ -57,21 +58,21 @@ describe('VoidTreatmentDialog', () => {
     const onVoided = renderDialog()
 
     await userEvent.type(await screen.findByRole('textbox'), "Noto'g'ri tish")
-    await userEvent.click(screen.getByRole('button', { name: 'Yaroqsiz deb belgilash' }))
+    await userEvent.click(screen.getByRole('button', { name: "O'chirish" }))
 
     await waitFor(() => expect(onVoided).toHaveBeenCalledTimes(1))
     expect(body).toEqual({ reason: "Noto'g'ri tish" })
   })
 
   it("explains a doctor's 403 instead of failing silently", async () => {
-    signInAs('doctor')
+    server.use(
+      http.post('/api/v1/procedures/:id/archive/', () => HttpResponse.json({}, { status: 403 })),
+    )
     renderDialog()
 
     await userEvent.type(await screen.findByRole('textbox'), 'x')
-    await userEvent.click(screen.getByRole('button', { name: 'Yaroqsiz deb belgilash' }))
+    await userEvent.click(screen.getByRole('button', { name: "O'chirish" }))
 
-    expect(
-      await screen.findByText("Muolajani yaroqsiz deb belgilashga ruxsatingiz yo'q."),
-    ).toBeInTheDocument()
+    expect(await screen.findByText("Muolajani o'chirishga ruxsatingiz yo'q.")).toBeInTheDocument()
   })
 })

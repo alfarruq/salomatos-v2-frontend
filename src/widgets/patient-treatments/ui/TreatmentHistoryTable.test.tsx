@@ -88,7 +88,7 @@ describe('TreatmentHistoryTable', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /Amallar — Plomba/ }))
     expect(screen.queryByRole('menuitem', { name: /Tahrirlash/ })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Yaroqsiz deb belgilash' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: "O'chirish" }))
 
     expect(onVoid).toHaveBeenCalledWith(expect.objectContaining({ id: MOCK_PROCEDURES[0]?.id }))
   })

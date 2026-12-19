@@ -123,12 +123,12 @@
     "inProgress": "Jarayonda"
   },
   "void": {
-    "title": "Muolajani yaroqsiz deb belgilash",
-    "description": "«{{type}}», {{tooth}}-tish. Yozuv tarixda belgilangan holda qoladi va hisobga kirmaydi.",
-    "reason": "Sabab",
-    "confirm": "Yaroqsiz deb belgilash",
-    "failed": "Muolajani yaroqsiz deb belgilab bo'lmadi. Qayta urinib ko'ring.",
-    "forbidden": "Muolajani yaroqsiz deb belgilashga ruxsatingiz yo'q.",
+    "title": "Muolajani o'chirish",
+    "description": "«{{type}}», {{tooth}}-tish. Arxivga tushadi, puli hisobotga kirmaydi. Klinika egasi tiklashi mumkin.",
+    "reason": "Sabab (shart emas)",
+    "confirm": "O'chirish",
+    "failed": "Muolajani o'chirib bo'lmadi. Qayta urinib ko'ring.",
+    "forbidden": "Muolajani o'chirishga ruxsatingiz yo'q.",
     "countdown": "Muolaja {{seconds}} soniyadan keyin o'chiriladi",
     "quickReason": "Muolajalar ro'yxatidan o'chirildi",
     "done": "Muolaja o'chirildi"

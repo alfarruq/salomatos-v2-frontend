@@ -154,12 +154,13 @@
     "document": "Document"
   },
   "archive": {
-    "title": "Archive patient",
-    "description": "“{{name}}” will be hidden from the lists. The card and its whole history are kept and can be restored.",
-    "confirm": "Archive",
-    "failed": "Could not archive the patient. Please try again.",
-    "forbidden": "You don't have permission to archive patients.",
-    "done": "Patient archived"
+    "title": "Delete patient",
+    "description": "“{{name}}” leaves the lists, their procedures and payments stop counting in statistics, and future appointments are cancelled. The clinic owner can restore them from the archive.",
+    "confirm": "Delete",
+    "reason": "Reason (optional)",
+    "failed": "Could not delete the patient. Please try again.",
+    "forbidden": "You don't have permission to delete patients.",
+    "done": "Patient deleted"
   },
   "medicalHistory": {
     "title": "Medical history",

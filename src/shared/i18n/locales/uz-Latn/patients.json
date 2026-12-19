@@ -154,12 +154,13 @@
     "document": "Hujjat"
   },
   "archive": {
-    "title": "Bemorni arxivlash",
-    "description": "«{{name}}» ro'yxatlardan yashiriladi. Karta va butun tarix saqlanadi, qayta tiklash mumkin.",
-    "confirm": "Arxivlash",
-    "failed": "Bemorni arxivlab bo'lmadi. Qayta urinib ko'ring.",
-    "forbidden": "Bemorlarni arxivlashga ruxsatingiz yo'q.",
-    "done": "Bemor arxivlandi"
+    "title": "Bemorni o'chirish",
+    "description": "«{{name}}» ro'yxatlardan olib tashlanadi, muolaja va to'lovlari statistikaga kirmaydi, kelgusi qabullari bekor qilinadi. Klinika egasi arxivdan tiklashi mumkin.",
+    "confirm": "O'chirish",
+    "reason": "Sabab (shart emas)",
+    "failed": "Bemorni o'chirib bo'lmadi. Qayta urinib ko'ring.",
+    "forbidden": "Bemorlarni o'chirishga ruxsatingiz yo'q.",
+    "done": "Bemor o'chirildi"
   },
   "medicalHistory": {
     "title": "Tibbiy anamnez",

@@ -14,9 +14,9 @@ export interface VoidTreatmentDialogProps {
 }
 
 /**
- * Voids a recorded procedure. The row stays in the history, struck through,
- * with the reason beside it: a bill that silently loses lines is not one a
- * clinic can defend.
+ * Deletes a recorded procedure into the owner's archive. The money taken with
+ * it stops counting everywhere, and the owner can bring it back, so the reason
+ * is a courtesy, not a requirement.
  */
 export function VoidTreatmentDialog({
   clinicId,
@@ -58,7 +58,6 @@ export function VoidTreatmentDialog({
             {t('common:action.cancel')}
           </Button>
           <Button
-            disabled={reason.trim() === ''}
             isLoading={isPending}
             onClick={() =>
               mutate(
@@ -82,7 +81,7 @@ export function VoidTreatmentDialog({
       title={t('treatments:void.title')}
     >
       <div className="flex flex-col gap-3">
-        <Field isRequired label={t('treatments:void.reason')}>
+        <Field label={t('treatments:void.reason')}>
           <Textarea onChange={(event) => setReason(event.target.value)} value={reason} />
         </Field>
         {errorMessage === null ? null : <Alert title={errorMessage} tone="danger" />}

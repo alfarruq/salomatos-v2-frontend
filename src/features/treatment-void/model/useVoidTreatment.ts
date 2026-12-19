@@ -4,15 +4,19 @@ import { httpClient } from '@/shared/api/httpClient'
 
 export interface VoidTreatmentInput {
   treatmentId: string
-  reason: string
+  /** Optional: the front desk should not have to invent one. */
+  reason?: string
 }
 
-/** Money is append-only: a mistaken procedure is voided with a reason, never deleted. */
+/**
+ * "Delete" archives the procedure: it and the money taken with it leave every
+ * list and total, and the owner can restore or erase it (never a hard delete).
+ */
 async function voidTreatment({ treatmentId, reason }: VoidTreatmentInput): Promise<void> {
-  await httpClient<unknown>(`v1/procedures/${treatmentId}/void/`, {
+  await httpClient<unknown>(`v1/procedures/${treatmentId}/archive/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reason }),
+    body: JSON.stringify({ reason: reason ?? '' }),
   })
 }
 
@@ -25,8 +29,9 @@ export function useVoidTreatment(clinicId: string) {
     retry: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: treatmentKeys.scope(clinicId) })
-      // The patient's balance is derived from procedures on the server.
+      // The patient's balance and every report are derived from procedures on the server.
       void queryClient.invalidateQueries({ queryKey: ['clinics', clinicId, 'balances'] })
+      void queryClient.invalidateQueries({ queryKey: ['clinics', clinicId, 'payments'] })
     },
   })
 }

@@ -376,14 +376,95 @@ function voidAction(path: string, name: string, permission: string) {
   })
 }
 
+/** Stamps a row the way `apps/archive/services.py` does. */
+function archiveRow(row: Row, scope: Scope, reason: unknown) {
+  row.archived_at = new Date().toISOString()
+  row.archived_by_name = scope.user
+  row.archive_reason = typeof reason === 'string' ? reason : ''
+}
+
+const RETENTION_DAYS = 30
+
+function archiveShape(row: Row): Row {
+  const age = (Date.now() - new Date(String(row.archived_at)).getTime()) / 86_400_000
+  return {
+    ...row,
+    days_left: Math.max(0, Math.ceil(RETENTION_DAYS - age)),
+    purged_at: row.purged_at ?? null,
+  }
+}
+
+/** Mirrors `apps/archive/views.py`: the owner's list, restore and erase. */
+function archiveHandlers() {
+  const sum = (name: string, patientId: unknown, field: string) =>
+    table(name)
+      .filter((row) => row.patient === patientId && row.voided_at === null)
+      .reduce((total, row) => total + Number(row[field] ?? 0), 0)
+      .toFixed(2)
+  const archivedPatients = (scope: Scope) =>
+    table('patients').filter((row) => row.archived_at !== null && inScope(row, scope))
+  const archivedProcedures = (scope: Scope) =>
+    table('procedures').filter((row) => (row.archived_at ?? null) !== null && inScope(row, scope))
+
+  return [
+    http.get('/api/v1/archive/patients/', ({ request }) => {
+      const scope = guard(request, 'archive:view', true)
+      if (scope instanceof Response) return scope
+      return paginate(
+        request,
+        archivedPatients(scope).map((row) => ({
+          ...archiveShape(row),
+          procedures_count: table('procedures').filter(
+            (line) => line.patient === row.id && line.archived_at === row.archived_at,
+          ).length,
+          paid_total: sum('payments', row.id, 'amount'),
+        })),
+      )
+    }),
+    http.get('/api/v1/archive/procedures/', ({ request }) => {
+      const scope = guard(request, 'archive:view', true)
+      if (scope instanceof Response) return scope
+      return paginate(request, archivedProcedures(scope).map(archiveShape))
+    }),
+    http.post('/api/v1/archive/:kind/:id/restore/', ({ request, params }) => {
+      const scope = guard(request, 'archive:manage')
+      if (scope instanceof Response) return scope
+      const name = params.kind === 'patients' ? 'patients' : 'procedures'
+      const row = findRow(name, params.id, scope)
+      if (row === null || (row.archived_at ?? null) === null) return notFound()
+      const stamp = row.archived_at
+      for (const child of table(name === 'patients' ? 'procedures' : 'payments')) {
+        const owner = name === 'patients' ? child.patient : child.procedure
+        if (owner === row.id && child.archived_at === stamp) child.archived_at = null
+      }
+      row.archived_at = null
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.post('/api/v1/archive/:kind/:id/erase/', ({ request, params }) => {
+      const scope = guard(request, 'archive:manage')
+      if (scope instanceof Response) return scope
+      const name = params.kind === 'patients' ? 'patients' : 'procedures'
+      const row = findRow(name, params.id, scope)
+      if (row === null || (row.archived_at ?? null) === null) return notFound()
+      row.purged_at = new Date().toISOString()
+      if (name === 'patients')
+        Object.assign(row, { full_name: 'Deleted patient', phone_number: '' })
+      return HttpResponse.json(archiveShape(row))
+    }),
+  ]
+}
+
 /** Mirrors `PatientBalanceViewSet`: charged minus paid, voided lines left out. */
 function balanceRows(scope: Scope): Row[] {
   const sum = (name: string, field: string, patientId: string) =>
     table(name)
-      .filter((row) => row.patient === patientId && row.voided_at === null)
+      .filter(
+        (row) =>
+          row.patient === patientId && row.voided_at === null && (row.archived_at ?? null) === null,
+      )
       .reduce((total, row) => total + Number(row[field]), 0)
   return table('patients')
-    .filter((patient) => inScope(patient, scope))
+    .filter((patient) => inScope(patient, scope) && patient.archived_at === null)
     .map((patient) => {
       const charged = sum('procedures', 'total', patient.id)
       const paid = sum('payments', 'amount', patient.id)
@@ -1200,23 +1281,23 @@ export const handlers = [
     return HttpResponse.json(row)
   }),
 
-  http.post('/api/v1/patients/:id/archive/', ({ request, params }) => {
+  // `PatientViewSet.archive`: the "delete" button. Money and bookings go with the patient.
+  http.post('/api/v1/patients/:id/archive/', async ({ request, params }) => {
     const scope = guard(request, 'patient:archive')
     if (scope instanceof Response) return scope
     const row = findRow('patients', params.id, scope)
-    if (row === null) return notFound()
-    row.archived_at = new Date().toISOString()
+    if (row === null || row.archived_at !== null) return notFound()
+    const body = await bodyOf(request)
+    archiveRow(row, scope, body.reason)
+    for (const name of ['procedures', 'payments']) {
+      for (const child of table(name).filter((item) => item.patient === row.id)) {
+        if ((child.archived_at ?? null) === null) child.archived_at = row.archived_at
+      }
+    }
     return HttpResponse.json(row)
   }),
 
-  http.post('/api/v1/patients/:id/restore/', ({ request, params }) => {
-    const scope = guard(request, 'patient:archive')
-    if (scope instanceof Response) return scope
-    const row = findRow('patients', params.id, scope)
-    if (row === null) return notFound()
-    row.archived_at = null
-    return HttpResponse.json(row)
-  }),
+  ...archiveHandlers(),
 
   ...resource(
     'patients',
@@ -1224,7 +1305,7 @@ export const handlers = [
     { view: 'patient:view', manage: 'patient:manage' },
     {
       filter: (row, params) =>
-        (params.get('archived') === 'true' ? row.archived_at !== null : row.archived_at === null) &&
+        row.archived_at === null &&
         (params.get('lead') === 'true' ? row.is_lead === true : row.is_lead !== true) &&
         byParam(row, params, 'primary_doctor'),
       create: (body, scope) =>
@@ -1323,6 +1404,17 @@ export const handlers = [
 
   voidAction('procedures', 'procedures', 'procedure:void'),
 
+  // `ProcedureViewSet.archive`: the line and the money taken with it leave the totals.
+  http.post('/api/v1/procedures/:id/archive/', async ({ request, params }) => {
+    const scope = guard(request, 'procedure:archive')
+    if (scope instanceof Response) return scope
+    const row = findRow('procedures', params.id, scope)
+    if (row === null || (row.archived_at ?? null) !== null) return notFound()
+    const body = await bodyOf(request)
+    archiveRow(row, scope, body.reason)
+    return HttpResponse.json(row)
+  }),
+
   // `ProcedureViewSet.complete`: multi-visit work is finished; the charge is untouched.
   http.post('/api/v1/procedures/:id/complete/', ({ request, params }) => {
     const scope = guard(request, 'procedure:manage')
@@ -1342,6 +1434,7 @@ export const handlers = [
     { view: 'procedure:view', manage: 'procedure:manage' },
     {
       filter: (row, params) =>
+        (row.archived_at ?? null) === null &&
         byParam(row, params, 'patient', 'doctor', 'service', 'status') &&
         (!params.has('voided') || (params.get('voided') === 'true') === (row.voided_at !== null)),
       create: (body, scope) => {

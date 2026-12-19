@@ -6,7 +6,7 @@ import { I18nextProvider } from 'react-i18next'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { PatientFilters } from '@/entities/patient'
 import { fetchSession, useSessionStore } from '@/entities/session'
-import { MOCK_PATIENTS, mockId } from '@/shared/api/mocks/fixtures'
+import { MOCK_PATIENTS, MOCK_USERS, mockId } from '@/shared/api/mocks/fixtures'
 import { server } from '@/shared/api/mocks/server'
 import { signInAs, signOut } from '@/shared/api/mocks/signIn'
 import { createI18n } from '@/shared/i18n'
@@ -23,7 +23,7 @@ afterAll(() => server.close())
 const CLINIC_ID = 'clinic:test'
 const AZIZA = MOCK_PATIENTS[0]?.id ?? ''
 
-const filters: Omit<PatientFilters, 'search'> = { archived: false, doctorId: null, page: 1 }
+const filters: Omit<PatientFilters, 'search'> = { doctorId: null, page: 1 }
 
 /** `<Can>` reads the store, so the session has to be in it, not only the token. */
 async function signIn(user: 'admin' | 'owner' = 'admin', branch?: 'all') {
@@ -101,7 +101,7 @@ describe('PatientTable', () => {
   it('clears every filter at once', async () => {
     await signIn()
     const user = userEvent.setup()
-    const { onFiltersChange } = renderTable({ archived: true, page: 3 })
+    const { onFiltersChange } = renderTable({ doctorId: MOCK_USERS.doctor.id, page: 3 })
 
     await user.click(await screen.findByRole('button', { name: 'Filtrlarni tozalash' }))
 
@@ -186,7 +186,7 @@ describe('PatientTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tahrirlash — Aziza Karimova' }))
 
     expect(screen.getByRole('menuitem', { name: 'Tahrirlash' })).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: 'Arxivlash' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: "O'chirish" })).toBeInTheDocument()
     expect(onOpenPatient).not.toHaveBeenCalled()
   })
 
@@ -199,17 +199,6 @@ describe('PatientTable', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Tahrirlash' }))
 
     expect(await screen.findByRole('heading', { name: 'Bemorni tahrirlash' })).toBeInTheDocument()
-  })
-
-  it('switches to the archive through the status select', async () => {
-    await signIn()
-    const { onFiltersChange } = renderTable()
-    await screen.findByText('Aziza Karimova')
-
-    await userEvent.click(screen.getByRole('combobox', { name: "Holat bo'yicha filtr" }))
-    await userEvent.click(screen.getByRole('option', { name: 'Arxivda' }))
-
-    expect(onFiltersChange).toHaveBeenCalledWith({ ...filters, archived: true, page: 1 })
   })
 
   it('filters by the doctor id, never by a name', async () => {
