@@ -18,7 +18,7 @@ const money = v.pipe(
   v.check((value: number) => Number.isFinite(value)),
 )
 
-/** The patient's whole debt (not this line's share); null without `patient:debt`. */
+/** A debt figure (the patient's whole, or one line's); null without `patient:debt`. */
 const patientDebt = v.pipe(
   v.optional(v.nullable(v.union([v.string(), v.number()])), null),
   v.transform((value) => (value === null ? null : Number(value))),
@@ -47,6 +47,7 @@ export const treatmentSchema = v.object({
   unit_price: money,
   total: money,
   patient_debt: patientDebt,
+  line_debt: patientDebt,
   performed_at: v.pipe(v.string(), v.isoTimestamp()),
   status: v.optional(v.picklist(['in_progress', 'completed']), 'completed'),
   completed_at: v.optional(v.nullable(v.string()), null),
@@ -80,6 +81,7 @@ export function toTreatment(response: TreatmentResponse): Treatment {
     unitPrice: response.unit_price,
     totalTreatmentCost: response.total,
     patientDebt: response.patient_debt,
+    lineDebt: response.line_debt,
     performedAt: response.performed_at,
     startDate: clinicDayOf(response.performed_at),
     notes: response.notes,

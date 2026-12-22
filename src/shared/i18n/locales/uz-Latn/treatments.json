@@ -19,7 +19,7 @@
     "actionDelete": "O'chirish",
     "actionComplete": "Muolajani yakunlash",
     "actionPay": "To'lov qabul qilish",
-    "columnPatientDebt": "Bemor qarzi"
+    "columnLineDebt": "Qarz"
   },
   "detail": {
     "title": "Muolaja ma'lumotlari",
