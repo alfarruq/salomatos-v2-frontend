@@ -141,10 +141,22 @@
   },
   "edit": {
     "title": "Edit procedure",
-    "description": "“{{type}}”, tooth {{tooth}}. Only the note can change: price and date are fixed once recorded.",
+    "description": "Change tooth, service, price, doctor, date or status. Payments already taken stay as they are; the debt follows the new price.",
     "notes": "Note",
     "done": "Saved",
     "failed": "Could not save the procedure. Try again.",
-    "forbidden": "You can only edit your own procedures."
+    "forbidden": "You can only edit your own procedures.",
+    "tooth": "Tooth",
+    "noTooth": "No tooth",
+    "service": "Procedure type",
+    "doctor": "Doctor",
+    "price": "Price (so'm)",
+    "reason": "Reason for the new price",
+    "reasonHint": "Kept in the procedure's history.",
+    "date": "Date",
+    "status": "Status",
+    "statusDone": "Done",
+    "statusInProgress": "In progress",
+    "planLocked": "This procedure comes from a treatment plan: its type cannot change."
   }
 }
