@@ -217,7 +217,7 @@ export function TreatmentTable({ clinicId, filters, onFiltersChange }: Treatment
                     <TableHead align="right">{t('treatments:table.columnCost')}</TableHead>
                   ) : null}
                   {canSeeDebt ? (
-                    <TableHead align="right">{t('treatments:table.columnPatientDebt')}</TableHead>
+                    <TableHead align="right">{t('treatments:table.columnLineDebt')}</TableHead>
                   ) : null}
                   <TableHead>{t('treatments:table.columnStatus')}</TableHead>
                   <TableHead align="right">
@@ -269,14 +269,14 @@ export function TreatmentTable({ clinicId, filters, onFiltersChange }: Treatment
                         align="right"
                         className={cn(
                           'whitespace-nowrap tabular-nums',
-                          treatment.patientDebt !== null && treatment.patientDebt > 0
+                          treatment.lineDebt !== null && treatment.lineDebt > 0
                             ? 'font-medium text-warning'
                             : 'text-text-tertiary',
                         )}
                       >
-                        {treatment.patientDebt === null || treatment.patientDebt <= 0
+                        {treatment.lineDebt === null || treatment.lineDebt <= 0
                           ? EMPTY
-                          : money(treatment.patientDebt)}
+                          : money(treatment.lineDebt)}
                       </TableCell>
                     ) : null}
                     <TableCell>

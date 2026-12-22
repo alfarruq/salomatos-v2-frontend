@@ -19,7 +19,7 @@
     "actionDelete": "Ўчириш",
     "actionComplete": "Муолажани якунлаш",
     "actionPay": "Тўлов қабул қилиш",
-    "columnPatientDebt": "Бемор қарзи"
+    "columnLineDebt": "Қарз"
   },
   "detail": {
     "title": "Муолажа маълумотлари",

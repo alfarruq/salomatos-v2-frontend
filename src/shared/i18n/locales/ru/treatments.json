@@ -19,7 +19,7 @@
     "actionDelete": "Удалить",
     "actionComplete": "Завершить процедуру",
     "actionPay": "Принять оплату",
-    "columnPatientDebt": "Долг пациента"
+    "columnLineDebt": "Долг"
   },
   "detail": {
     "title": "Сведения о лечении",

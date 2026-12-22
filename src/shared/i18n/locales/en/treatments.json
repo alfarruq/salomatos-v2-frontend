@@ -19,7 +19,7 @@
     "actionDelete": "Delete",
     "actionComplete": "Complete procedure",
     "actionPay": "Accept payment",
-    "columnPatientDebt": "Patient debt"
+    "columnLineDebt": "Debt"
   },
   "detail": {
     "title": "Treatment details",

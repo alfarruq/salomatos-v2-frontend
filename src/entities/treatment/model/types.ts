@@ -55,6 +55,8 @@ export interface Treatment {
   totalTreatmentCost: number
   /** What the line's patient owes in total; null when the caller may not see debt. */
   patientDebt: number | null
+  /** This line's own unpaid part (payments go to the oldest line first); null without `patient:debt`. */
+  lineDebt: number | null
   /** UTC ISO-8601 instant. */
   performedAt: string
   /** `performedAt` on the clinic's calendar. */
