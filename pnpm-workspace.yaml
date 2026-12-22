@@ -21,6 +21,8 @@ overrides:
   handlebars@<4.7.10: ^4.7.10
   # via orval > @scalar/json-magic (codegen only)
   undici@>=7.18.0 <7.30.1: ^7.30.1
+  # via vitest > jsdom (tests only)
+  parse5@>=7.0.0 <8.1.1: ^8.1.1
   # via orval > typedoc (codegen only)
   markdown-it@<14.3.3: ^14.3.3
   # via eslint (lint only)
