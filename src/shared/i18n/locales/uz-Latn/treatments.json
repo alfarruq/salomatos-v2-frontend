@@ -141,10 +141,22 @@
   },
   "edit": {
     "title": "Muolajani tahrirlash",
-    "description": "«{{type}}», {{tooth}}-tish. Faqat izohni o'zgartirish mumkin: narx va sana yozilgandan keyin o'zgarmaydi.",
+    "description": "Tish, muolaja turi, narx, shifokor, sana yoki holatni o'zgartirish mumkin. Olingan to'lovlar saqlanadi, qarz yangi narxga qarab qayta hisoblanadi.",
     "notes": "Izoh",
     "done": "Saqlandi",
     "failed": "Muolajani saqlab bo'lmadi. Qayta urinib ko'ring.",
-    "forbidden": "Faqat o'zingiz kiritgan muolajani tahrirlay olasiz."
+    "forbidden": "Faqat o'zingiz kiritgan muolajani tahrirlay olasiz.",
+    "tooth": "Tish",
+    "noTooth": "Tishsiz",
+    "service": "Muolaja turi",
+    "doctor": "Shifokor",
+    "price": "Narx (so'm)",
+    "reason": "Yangi narx sababi",
+    "reasonHint": "Muolaja tarixida saqlanadi.",
+    "date": "Sana",
+    "status": "Holati",
+    "statusDone": "Bajarilgan",
+    "statusInProgress": "Jarayonda",
+    "planLocked": "Bu muolaja davolash rejasidan: turini o'zgartirib bo'lmaydi."
   }
 }
