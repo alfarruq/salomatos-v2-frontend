@@ -79,6 +79,7 @@
     "lastAppointment": "Qabul",
     "remaining": "Qoldiq",
     "birthDate": "Tug'ilgan sana",
+    "lastVisit": "Oxirgi tashrif",
     "debt": "Qarz"
   },
   "empty": {

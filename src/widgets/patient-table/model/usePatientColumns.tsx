@@ -6,6 +6,7 @@ import type { PatientListItem } from '@/entities/patient'
 import { PatientAvatar, PatientStatusBadge } from '@/entities/patient'
 import { Can } from '@/entities/session'
 import { formatCalendarDate } from '@/shared/lib/calendarDate'
+import { formatDate } from '@/shared/lib/datetime'
 import { formatSom } from '@/shared/lib/money'
 import { DropdownMenu, DropdownMenuItem, formatSubscriber, subscriberDigitsOf } from '@/shared/ui'
 
@@ -74,6 +75,14 @@ export function usePatientColumns({ onEdit, onArchive }: UsePatientColumnsOption
         cell: (info) => {
           const value = info.getValue()
           return value === null ? EMPTY : (formatCalendarDate(value, locale) ?? EMPTY)
+        },
+      }),
+
+      column.accessor('lastVisitAt', {
+        header: () => t('column.lastVisit'),
+        cell: (info) => {
+          const value = info.getValue()
+          return value === null ? EMPTY : formatDate(value, { locale })
         },
       }),
 

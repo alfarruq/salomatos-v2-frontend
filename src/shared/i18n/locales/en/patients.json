@@ -79,6 +79,7 @@
     "lastAppointment": "Appointment",
     "remaining": "Outstanding",
     "birthDate": "Date of birth",
+    "lastVisit": "Last visit",
     "debt": "Debt"
   },
   "empty": {
