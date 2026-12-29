@@ -79,6 +79,7 @@
     "lastAppointment": "Приём",
     "remaining": "Остаток",
     "birthDate": "Дата рождения",
+    "lastVisit": "Последний визит",
     "debt": "Долг"
   },
   "empty": {

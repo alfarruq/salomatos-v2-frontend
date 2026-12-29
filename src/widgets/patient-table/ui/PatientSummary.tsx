@@ -6,7 +6,8 @@ import { defaultPatientFilters, patientQueries } from '@/entities/patient'
 import { paymentQueries } from '@/entities/payment'
 import { useCan } from '@/entities/session'
 import type { Page } from '@/shared/api/pagination'
-import { Card, Skeleton } from '@/shared/ui'
+import { cn } from '@/shared/lib/cn'
+import { Skeleton } from '@/shared/ui'
 
 /**
  * Two counts above the patient list.
@@ -15,7 +16,16 @@ import { Card, Skeleton } from '@/shared/ui'
  * serve, so no stats endpoint is needed. The active count shares its cache
  * entry with the table's own first page.
  */
-export function PatientSummary({ clinicId }: { clinicId: string }) {
+export interface PatientSummaryProps {
+  clinicId: string
+  /** Which tile is selected; the list below follows it. */
+  view: PatientListView
+  onViewChange: (view: PatientListView) => void
+}
+
+export type PatientListView = 'all' | 'debtors'
+
+export function PatientSummary({ clinicId, view, onViewChange }: PatientSummaryProps) {
   const { t } = useTranslation('patients')
   const canSeeMoney = useCan('finance:view')
 
@@ -28,11 +38,19 @@ export function PatientSummary({ clinicId }: { clinicId: string }) {
 
   return (
     <dl className="grid grid-cols-2 gap-3 lg:grid-cols-2">
-      <SummaryTile icon={<Users className="size-5" />} label={t('summary.total')} query={total} />
+      <SummaryTile
+        icon={<Users className="size-5" />}
+        isActive={view === 'all'}
+        label={t('summary.total')}
+        onSelect={() => onViewChange('all')}
+        query={total}
+      />
       {canSeeMoney ? (
         <SummaryTile
           icon={<Wallet className="size-5" />}
+          isActive={view === 'debtors'}
           label={t('summary.debtors')}
+          onSelect={() => onViewChange('debtors')}
           query={debtors}
         />
       ) : null}
@@ -42,17 +60,29 @@ export function PatientSummary({ clinicId }: { clinicId: string }) {
 
 function SummaryTile({
   icon,
+  isActive,
   label,
+  onSelect,
   query,
 }: {
   icon: ReactNode
+  isActive: boolean
   label: string
+  onSelect: () => void
   query: UseQueryResult<Page<unknown>>
 }) {
   const { i18n } = useTranslation()
 
   return (
-    <Card className="flex items-center gap-3 p-3">
+    <button
+      aria-pressed={isActive}
+      className={cn(
+        'flex min-h-11 items-center gap-3 rounded-card border bg-surface p-3 text-left transition-colors duration-150 ease-out-apple focus-visible:outline-2 focus-visible:outline-accent',
+        isActive ? 'border-accent' : 'border-border hover:border-border-strong',
+      )}
+      onClick={onSelect}
+      type="button"
+    >
       <span
         aria-hidden="true"
         className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-text"
@@ -72,6 +102,6 @@ function SummaryTile({
           )}
         </dd>
       </div>
-    </Card>
+    </button>
   )
 }

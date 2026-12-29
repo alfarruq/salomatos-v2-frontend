@@ -2,6 +2,8 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as v from 'valibot'
 import type { PatientFilters } from '@/entities/patient'
+import { useSession } from '@/entities/session'
+import { DebtorTable } from '@/widgets/debtor-table'
 import { PatientTable } from '@/widgets/patient-table'
 
 /**
@@ -17,6 +19,8 @@ import { PatientTable } from '@/widgets/patient-table'
 const patientsSearchSchema = v.object({
   doctor: v.optional(v.pipe(v.string(), v.uuid())),
   page: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
+  // Which summary tile is open; a fixed word, never patient data.
+  show: v.optional(v.literal('debtors')),
 })
 
 type PatientsSearch = v.InferOutput<typeof patientsSearchSchema>
@@ -40,6 +44,8 @@ function PatientsPage() {
   const search = Route.useSearch()
   // Set by the `_auth` guard, which resolved the session before this rendered.
   const { clinicId } = Route.useRouteContext()
+  const session = useSession()
+  const view = search.show ?? 'all'
 
   const filters: Omit<PatientFilters, 'search'> = {
     doctorId: search.doctor ?? null,
@@ -62,10 +68,34 @@ function PatientsPage() {
             search: (): PatientsSearch => ({
               ...(next.doctorId === null ? {} : { doctor: next.doctorId }),
               ...(next.page === 1 ? {} : { page: next.page }),
+              ...(search.show === undefined ? {} : { show: search.show }),
             }),
             to: '/patients',
           })
         }}
+        view={view}
+        onViewChange={(next) => {
+          void navigate({
+            search: (): PatientsSearch => (next === 'debtors' ? { show: 'debtors' } : {}),
+            to: '/patients',
+          })
+        }}
+        debtorsView={
+          <DebtorTable
+            clinicId={clinicId}
+            onPageChange={(page) => {
+              void navigate({
+                search: (): PatientsSearch => ({
+                  show: 'debtors',
+                  ...(page === 1 ? {} : { page }),
+                }),
+                to: '/patients',
+              })
+            }}
+            page={search.page ?? 1}
+            showBranch={session?.isAllBranches ?? false}
+          />
+        }
         onOpenPatient={(patientId) => {
           void navigate({ params: { patientId }, to: '/patients/$patientId' })
         }}

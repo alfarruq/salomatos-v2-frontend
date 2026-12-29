@@ -49,6 +49,9 @@ function renderTable(filterOverrides: Partial<Omit<PatientFilters, 'search'>> = 
             heading={<h1>Bemorlar</h1>}
             onFiltersChange={onFiltersChange}
             onOpenPatient={onOpenPatient}
+            debtorsView={null}
+            onViewChange={vi.fn()}
+            view="all"
           />
         </Suspense>
       </I18nextProvider>
@@ -80,7 +83,15 @@ describe('PatientTable', () => {
 
     await screen.findByText('Aziza Karimova')
     const headers = screen.getAllByRole('columnheader').map((cell) => cell.textContent)
-    expect(headers).toEqual(['Ism', 'Telefon', "Tug'ilgan sana", 'Shifokor', 'Qarz', ''])
+    expect(headers).toEqual([
+      'Ism',
+      'Telefon',
+      "Tug'ilgan sana",
+      'Oxirgi tashrif',
+      'Shifokor',
+      'Qarz',
+      '',
+    ])
   })
 
   it("counts the clinic's patients above the list", async () => {

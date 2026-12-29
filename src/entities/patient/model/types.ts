@@ -31,6 +31,8 @@ export interface Patient {
   isLead: boolean
   /** UTC instant of the latest booking; only filled on a leads-only search. */
   lastAppointmentAt: string | null
+  /** UTC instant of the latest procedure; the list is ordered by it, newest first. */
+  lastVisitAt: string | null
   /** Charged minus paid, in so'm; negative is credit. Null when the caller may not see money. */
   debt: number | null
 }

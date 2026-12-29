@@ -33,6 +33,7 @@ export const patientSchema = v.object({
   created_at: v.optional(v.nullable(v.string()), null),
   is_lead: v.optional(v.boolean(), false),
   last_appointment_at: v.optional(v.nullable(v.string()), null),
+  last_visit_at: v.optional(v.nullable(v.string()), null),
   debt,
 })
 
@@ -63,6 +64,7 @@ export function toPatient(response: PatientResponse): Patient {
     createdAt: response.created_at,
     isLead: response.is_lead,
     lastAppointmentAt: response.last_appointment_at,
+    lastVisitAt: response.last_visit_at,
     debt: response.debt,
   }
 }
