@@ -49,6 +49,9 @@ function renderTable(filterOverrides: Partial<Omit<PatientFilters, 'search'>> = 
             heading={<h1>Bemorlar</h1>}
             onFiltersChange={onFiltersChange}
             onOpenPatient={onOpenPatient}
+            debtorsView={null}
+            onViewChange={vi.fn()}
+            view="all"
           />
         </Suspense>
       </I18nextProvider>

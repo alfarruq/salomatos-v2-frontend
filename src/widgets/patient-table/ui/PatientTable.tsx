@@ -35,7 +35,7 @@ import {
   TableSkeleton,
 } from '@/shared/ui'
 import { usePatientColumns } from '../model/usePatientColumns'
-import { PatientSummary } from './PatientSummary'
+import { type PatientListView, PatientSummary } from './PatientSummary'
 
 interface NewPatientTreatment {
   patientId: PatientId
@@ -60,6 +60,11 @@ export interface PatientTableProps {
   onOpenPatient: (patientId: PatientId) => void
   /** The page's heading, laid out beside the create button on wider screens. */
   heading: ReactNode
+  /** The selected summary tile; "debtors" swaps the list for `debtorsView`. */
+  view: PatientListView
+  onViewChange: (view: PatientListView) => void
+  /** Composed by the page: widgets of one layer cannot import each other (§4). */
+  debtorsView: ReactNode
 }
 
 /**
@@ -75,6 +80,9 @@ export function PatientTable({
   onFiltersChange,
   onOpenPatient,
   heading,
+  view,
+  onViewChange,
+  debtorsView,
 }: PatientTableProps) {
   const { t } = useTranslation(['patients', 'common'])
   const queryClient = useQueryClient()
@@ -155,208 +163,220 @@ export function PatientTable({
         </div>
       )}
 
-      <PatientSummary clinicId={clinicId} />
+      <PatientSummary clinicId={clinicId} onViewChange={onViewChange} view={view} />
 
-      {isPhone ? (
-        <div className="flex flex-col gap-3">
-          <PatientSearchInput
-            onChange={handleSearchChange}
-            onClear={() => handleSearchChange('')}
-            value={search.term}
-          />
-          {/* Status is the filter used most, so it stays one tap away; the
-              rest wait behind "Filter" in a sheet rather than three selects
-              stacked above the list. */}
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
-            {canFilterByDoctor ? (
-              <FilterChip onClick={() => setFiltersOpen(true)}>
-                <SlidersHorizontal aria-hidden="true" className="size-4" />
-                {t('patients:filters.title')}
-                {extraFilterCount > 0 ? (
-                  <span className="tabular-nums">· {extraFilterCount}</span>
-                ) : null}
-              </FilterChip>
-            ) : null}
-          </div>
-          <Dialog
-            footer={
-              <Button className="w-full" onClick={() => setFiltersOpen(false)} variant="primary">
-                {t('patients:filters.apply')}
-              </Button>
-            }
-            onOpenChange={setFiltersOpen}
-            open={isFiltersOpen}
-            title={t('patients:filters.title')}
-          >
-            <div className="flex flex-col gap-4">
-              {canFilterByDoctor ? (
-                <>
-                  {/* Not shown — the select's own visible options already say what it
-                filters. Kept for assistive tech, which still needs a name for it. */}
-                  <label className="sr-only" htmlFor="patient-doctor-filter">
-                    {t('patients:filters.doctorLabel')}
-                  </label>
-                  <Select
-                    className="w-full"
-                    icon={<UserRound className="size-4" />}
-                    id="patient-doctor-filter"
-                    onValueChange={handleDoctorChange}
-                    options={doctorOptions}
-                    size="sm"
-                    value={filters.doctorId ?? FILTER_ALL}
-                  />
-                </>
-              ) : null}
-            </div>
-          </Dialog>
-        </div>
+      {view === 'debtors' ? (
+        debtorsView
       ) : (
-        <div className="rounded-card border border-border bg-surface p-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+        <>
+          {isPhone ? (
+            <div className="flex flex-col gap-3">
               <PatientSearchInput
                 onChange={handleSearchChange}
                 onClear={() => handleSearchChange('')}
                 value={search.term}
               />
-            </div>
-
-            {/* Not shown — the select's own visible options already say what it
-              filters. Kept for assistive tech, which still needs a name for it. */}
-            <label className="sr-only" htmlFor="patient-doctor-filter">
-              {t('patients:filters.doctorLabel')}
-            </label>
-            <Select
-              className="w-auto shrink-0"
-              icon={<UserRound className="size-4" />}
-              id="patient-doctor-filter"
-              onValueChange={handleDoctorChange}
-              options={doctorOptions}
-              size="sm"
-              value={filters.doctorId ?? FILTER_ALL}
-            />
-
-            {/* Only when there is something to clear: a reset button over an
-                unfiltered list is a control that does nothing. */}
-            {hasActiveFilters ? (
-              <Button
-                iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}
-                onClick={handleClearFilters}
-                size="sm"
-                variant="ghost"
-              >
-                {t('patients:filters.clear')}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      )}
-
-      {isPhone ? (
-        <Can permission="patient:manage">
-          <Button
-            iconLeft={<UserPlus aria-hidden="true" className="size-4" />}
-            isFloatingOnPhone
-            onClick={() => setCreateOpen(true)}
-            size="sm"
-            variant="primary"
-          >
-            {t('patients:create.submit')}
-          </Button>
-        </Can>
-      ) : null}
-
-      <QueryBoundary
-        empty={
-          <EmptyState
-            /*
-             * §11.6 — an empty screen invites the next action. Which action
-             * depends on why it is empty: a clinic with no patients yet should
-             * be offered the form, while a search that matched nothing should
-             * be offered its way back, because adding a patient is not what
-             * that person was trying to do.
-             */
-            action={
-              search.debouncedTerm === '' ? (
-                <Can permission="patient:manage">
-                  <Button onClick={() => setCreateOpen(true)} variant="primary">
-                    {t('patients:create.submit')}
+              {/* Status is the filter used most, so it stays one tap away; the
+              rest wait behind "Filter" in a sheet rather than three selects
+              stacked above the list. */}
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
+                {canFilterByDoctor ? (
+                  <FilterChip onClick={() => setFiltersOpen(true)}>
+                    <SlidersHorizontal aria-hidden="true" className="size-4" />
+                    {t('patients:filters.title')}
+                    {extraFilterCount > 0 ? (
+                      <span className="tabular-nums">· {extraFilterCount}</span>
+                    ) : null}
+                  </FilterChip>
+                ) : null}
+              </div>
+              <Dialog
+                footer={
+                  <Button
+                    className="w-full"
+                    onClick={() => setFiltersOpen(false)}
+                    variant="primary"
+                  >
+                    {t('patients:filters.apply')}
                   </Button>
-                </Can>
-              ) : (
-                <Button onClick={() => handleSearchChange('')} variant="secondary">
-                  {t('patients:empty.showAll')}
-                </Button>
-              )
+                }
+                onOpenChange={setFiltersOpen}
+                open={isFiltersOpen}
+                title={t('patients:filters.title')}
+              >
+                <div className="flex flex-col gap-4">
+                  {canFilterByDoctor ? (
+                    <>
+                      {/* Not shown — the select's own visible options already say what it
+                filters. Kept for assistive tech, which still needs a name for it. */}
+                      <label className="sr-only" htmlFor="patient-doctor-filter">
+                        {t('patients:filters.doctorLabel')}
+                      </label>
+                      <Select
+                        className="w-full"
+                        icon={<UserRound className="size-4" />}
+                        id="patient-doctor-filter"
+                        onValueChange={handleDoctorChange}
+                        options={doctorOptions}
+                        size="sm"
+                        value={filters.doctorId ?? FILTER_ALL}
+                      />
+                    </>
+                  ) : null}
+                </div>
+              </Dialog>
+            </div>
+          ) : (
+            <div className="rounded-card border border-border bg-surface p-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+                  <PatientSearchInput
+                    onChange={handleSearchChange}
+                    onClear={() => handleSearchChange('')}
+                    value={search.term}
+                  />
+                </div>
+
+                {/* Not shown — the select's own visible options already say what it
+              filters. Kept for assistive tech, which still needs a name for it. */}
+                <label className="sr-only" htmlFor="patient-doctor-filter">
+                  {t('patients:filters.doctorLabel')}
+                </label>
+                <Select
+                  className="w-auto shrink-0"
+                  icon={<UserRound className="size-4" />}
+                  id="patient-doctor-filter"
+                  onValueChange={handleDoctorChange}
+                  options={doctorOptions}
+                  size="sm"
+                  value={filters.doctorId ?? FILTER_ALL}
+                />
+
+                {/* Only when there is something to clear: a reset button over an
+                unfiltered list is a control that does nothing. */}
+                {hasActiveFilters ? (
+                  <Button
+                    iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}
+                    onClick={handleClearFilters}
+                    size="sm"
+                    variant="ghost"
+                  >
+                    {t('patients:filters.clear')}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          )}
+
+          {isPhone ? (
+            <Can permission="patient:manage">
+              <Button
+                iconLeft={<UserPlus aria-hidden="true" className="size-4" />}
+                isFloatingOnPhone
+                onClick={() => setCreateOpen(true)}
+                size="sm"
+                variant="primary"
+              >
+                {t('patients:create.submit')}
+              </Button>
+            </Can>
+          ) : null}
+
+          <QueryBoundary
+            empty={
+              <EmptyState
+                /*
+                 * §11.6 — an empty screen invites the next action. Which action
+                 * depends on why it is empty: a clinic with no patients yet should
+                 * be offered the form, while a search that matched nothing should
+                 * be offered its way back, because adding a patient is not what
+                 * that person was trying to do.
+                 */
+                action={
+                  search.debouncedTerm === '' ? (
+                    <Can permission="patient:manage">
+                      <Button onClick={() => setCreateOpen(true)} variant="primary">
+                        {t('patients:create.submit')}
+                      </Button>
+                    </Can>
+                  ) : (
+                    <Button onClick={() => handleSearchChange('')} variant="secondary">
+                      {t('patients:empty.showAll')}
+                    </Button>
+                  )
+                }
+                description={
+                  search.debouncedTerm === ''
+                    ? t('patients:empty.description')
+                    : t('patients:empty.searchDescription')
+                }
+                title={
+                  search.debouncedTerm === ''
+                    ? t('patients:empty.title')
+                    : t('patients:empty.noMatch')
+                }
+              />
             }
-            description={
-              search.debouncedTerm === ''
-                ? t('patients:empty.description')
-                : t('patients:empty.searchDescription')
-            }
-            title={
-              search.debouncedTerm === '' ? t('patients:empty.title') : t('patients:empty.noMatch')
-            }
-          />
-        }
-        error={({ retry }) => (
-          <ErrorState
-            description={t('common:error.pageBody')}
-            retryLabel={t('common:action.retry')}
-            title={t('common:error.pageTitle')}
-            // See the detail page: `exactOptionalPropertyTypes` distinguishes
-            // an absent prop from one set to undefined.
-            {...(retry === undefined ? {} : { onRetry: retry })}
-          />
-        )}
-        isEmpty={(page) => page.results.length === 0}
-        loading={
-          // TableSkeleton renders a <tbody>, so it needs the table around it.
-          <Table density="compact">
-            <TableSkeleton columns={columns.length} rows={PAGE_SIZE} />
-          </Table>
-        }
-        query={query}
-      >
-        {(page) => (
-          <>
-            {isPhone ? (
-              <PatientCards onOpenPatient={onOpenPatient} rows={page.results} />
-            ) : (
-              <PatientRows
-                columns={columns}
-                onOpenPatient={onOpenPatient}
-                onPrefetch={prefetchPatient}
-                rows={page.results}
+            error={({ retry }) => (
+              <ErrorState
+                description={t('common:error.pageBody')}
+                retryLabel={t('common:action.retry')}
+                title={t('common:error.pageTitle')}
+                // See the detail page: `exactOptionalPropertyTypes` distinguishes
+                // an absent prop from one set to undefined.
+                {...(retry === undefined ? {} : { onRetry: retry })}
               />
             )}
+            isEmpty={(page) => page.results.length === 0}
+            loading={
+              // TableSkeleton renders a <tbody>, so it needs the table around it.
+              <Table density="compact">
+                <TableSkeleton columns={columns.length} rows={PAGE_SIZE} />
+              </Table>
+            }
+            query={query}
+          >
+            {(page) => (
+              <>
+                {isPhone ? (
+                  <PatientCards onOpenPatient={onOpenPatient} rows={page.results} />
+                ) : (
+                  <PatientRows
+                    columns={columns}
+                    onOpenPatient={onOpenPatient}
+                    onPrefetch={prefetchPatient}
+                    rows={page.results}
+                  />
+                )}
 
-            <Pagination
-              hasNext={page.next !== null}
-              hasPrevious={page.previous !== null}
-              isLoading={query.isFetching}
-              nextLabel={t('common:action.next')}
-              onNext={() => onFiltersChange({ ...filters, page: filters.page + 1 })}
-              onPrevious={() => onFiltersChange({ ...filters, page: filters.page - 1 })}
-              previousLabel={t('common:action.previous')}
-              /*
-               * A real total, which cursor pagination could not have given
-               * (see the component's own note) — `count` is what makes a
-               * position line expressible here at all.
-               *
-               * Numbers only, no counted noun: Russian would need three plural
-               * forms for "patients" and the position is unambiguous without
-               * it.
-               */
-              summary={t('patients:pagination.summary', {
-                count: page.count,
-                from: (filters.page - 1) * PAGE_SIZE + 1,
-                to: Math.min(filters.page * PAGE_SIZE, page.count),
-              })}
-            />
-          </>
-        )}
-      </QueryBoundary>
+                <Pagination
+                  hasNext={page.next !== null}
+                  hasPrevious={page.previous !== null}
+                  isLoading={query.isFetching}
+                  nextLabel={t('common:action.next')}
+                  onNext={() => onFiltersChange({ ...filters, page: filters.page + 1 })}
+                  onPrevious={() => onFiltersChange({ ...filters, page: filters.page - 1 })}
+                  previousLabel={t('common:action.previous')}
+                  /*
+                   * A real total, which cursor pagination could not have given
+                   * (see the component's own note) — `count` is what makes a
+                   * position line expressible here at all.
+                   *
+                   * Numbers only, no counted noun: Russian would need three plural
+                   * forms for "patients" and the position is unambiguous without
+                   * it.
+                   */
+                  summary={t('patients:pagination.summary', {
+                    count: page.count,
+                    from: (filters.page - 1) * PAGE_SIZE + 1,
+                    to: Math.min(filters.page * PAGE_SIZE, page.count),
+                  })}
+                />
+              </>
+            )}
+          </QueryBoundary>
+        </>
+      )}
 
       <CreatePatientDialog
         clinicId={clinicId}
