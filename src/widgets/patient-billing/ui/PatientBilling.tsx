@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type Payment, paymentQueries } from '@/entities/payment'
 import { Can } from '@/entities/session'
 import { RecordPaymentDialog } from '@/features/payment-create'
+import { EditPaymentDialog } from '@/features/payment-edit'
 import { VoidPaymentDialog } from '@/features/payment-void'
 import { CLINIC_TZ, formatDate } from '@/shared/lib/datetime'
 import { formatSom } from '@/shared/lib/money'
@@ -37,6 +38,7 @@ export function PatientBilling({ clinicId, patientId }: PatientBillingProps) {
   const balanceQuery = useQuery(paymentQueries.balance(clinicId, patientId))
   const paymentsQuery = useQuery(paymentQueries.list(clinicId, patientId))
   const [isRecording, setIsRecording] = useState(false)
+  const [editing, setEditing] = useState<Payment | null>(null)
   const [voiding, setVoiding] = useState<Payment | null>(null)
 
   const money = (amount: number) => formatSom(amount, i18n.language, t('common:currency.som'))
@@ -152,6 +154,13 @@ export function PatientBilling({ clinicId, patientId }: PatientBillingProps) {
                     </TableCell>
                     <TableCell align="right">
                       {payment.status === 'received' ? (
+                        <Can permission="payment:manage">
+                          <Button onClick={() => setEditing(payment)} size="sm" variant="ghost">
+                            {t('finance:edit.action')}
+                          </Button>
+                        </Can>
+                      ) : null}
+                      {payment.status === 'received' ? (
                         <Can permission="payment:void">
                           <Button onClick={() => setVoiding(payment)} size="sm" variant="ghost">
                             {t('finance:void.action')}
@@ -176,6 +185,17 @@ export function PatientBilling({ clinicId, patientId }: PatientBillingProps) {
           suggestedAmount={debt}
         />
       ) : null}
+      {editing === null ? null : (
+        <EditPaymentDialog
+          clinicId={clinicId}
+          key={editing.id}
+          onOpenChange={(open) => {
+            if (!open) setEditing(null)
+          }}
+          open
+          payment={editing}
+        />
+      )}
       {voiding === null ? null : (
         <VoidPaymentDialog
           clinicId={clinicId}

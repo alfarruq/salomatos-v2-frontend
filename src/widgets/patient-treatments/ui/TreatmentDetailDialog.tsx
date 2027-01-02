@@ -13,6 +13,7 @@ export interface TreatmentDetailDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onVoid: () => void
+  onEdit: () => void
   onCompleted: () => void
 }
 
@@ -20,8 +21,8 @@ export interface TreatmentDetailDialogProps {
 const EMPTY = '—'
 
 /**
- * Read-only: a recorded procedure is never edited. "Batafsil" from the history
- * table and from a tooth on the chart.
+ * "Batafsil" from the history table and from a tooth on the chart; editing opens
+ * from here too, which is the only place a phone layout reaches it.
  */
 export function TreatmentDetailDialog({
   clinicId,
@@ -29,6 +30,7 @@ export function TreatmentDetailDialog({
   open,
   onOpenChange,
   onVoid,
+  onEdit,
   onCompleted,
 }: TreatmentDetailDialogProps) {
   const { t, i18n } = useTranslation(['treatments', 'common'])
@@ -40,6 +42,11 @@ export function TreatmentDetailDialog({
       footer={
         treatment.status === 'voided' ? null : (
           <>
+            <Can permission="procedure:manage">
+              <Button onClick={onEdit} variant="secondary">
+                {t('treatments:table.actionEdit')}
+              </Button>
+            </Can>
             <Can permission="procedure:archive">
               <Button onClick={onVoid} variant="secondary">
                 {t('treatments:void.confirm')}
