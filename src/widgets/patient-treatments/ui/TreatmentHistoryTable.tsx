@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Can, useCan } from '@/entities/session'
 import type { Treatment } from '@/entities/treatment'
 import { TreatmentStatusBadge, treatmentQueries } from '@/entities/treatment'
+import { EditTreatmentDialog } from '@/features/treatment-edit'
 import { formatFixedDate } from '@/shared/lib/calendarDate'
 import { formatSom } from '@/shared/lib/money'
 import { PHONE_QUERY, useMediaQuery } from '@/shared/lib/useMediaQuery'
@@ -40,8 +41,7 @@ const EMPTY = '—'
  * The patient's full treatment history, with the actions that manage it.
  *
  * A widget rather than an entity component (§3.1): the dropdown hands rows to
- * a feature (voiding), which an entity may not import. Lines are never edited:
- * money is append-only.
+ * a feature (voiding), which an entity may not import.
  */
 export function TreatmentHistoryTable({
   clinicId,
@@ -52,6 +52,7 @@ export function TreatmentHistoryTable({
   const { t, i18n } = useTranslation(['treatments', 'patients', 'common'])
   const query = useQuery(treatmentQueries.list(clinicId, patientId))
   const [detailTreatment, setDetailTreatment] = useState<Treatment | null>(null)
+  const [editing, setEditing] = useState<Treatment | null>(null)
   const isPhone = useMediaQuery(PHONE_QUERY)
   // UX only: for a doctor the owner hides money from, the server sends no prices.
   const seesMoney = useCan('money:view')
@@ -179,6 +180,13 @@ export function TreatmentHistoryTable({
                             {t('treatments:table.actionDetail')}
                           </DropdownMenuItem>
                           {isVoided ? null : (
+                            <Can permission="procedure:manage">
+                              <DropdownMenuItem onSelect={() => setEditing(treatment)}>
+                                {t('treatments:table.actionEdit')}
+                              </DropdownMenuItem>
+                            </Can>
+                          )}
+                          {isVoided ? null : (
                             <Can permission="procedure:archive">
                               <DropdownMenuItem onSelect={() => onVoid(treatment)}>
                                 {t('treatments:void.confirm')}
@@ -203,12 +211,28 @@ export function TreatmentHistoryTable({
           onOpenChange={(open) => {
             if (!open) setDetailTreatment(null)
           }}
+          onEdit={() => {
+            setEditing(detailTreatment)
+            setDetailTreatment(null)
+          }}
           onVoid={() => {
             onVoid(detailTreatment)
             setDetailTreatment(null)
           }}
           open
           treatment={detailTreatment}
+        />
+      )}
+
+      {editing === null ? null : (
+        <EditTreatmentDialog
+          clinicId={clinicId}
+          key={editing.id}
+          onOpenChange={(open) => {
+            if (!open) setEditing(null)
+          }}
+          open
+          treatment={editing}
         />
       )}
     </div>

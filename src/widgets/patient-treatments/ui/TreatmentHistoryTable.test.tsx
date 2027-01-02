@@ -82,12 +82,12 @@ describe('TreatmentHistoryTable', () => {
     expect(screen.getByText(/Tish: 36/)).toBeInTheDocument()
   })
 
-  it('hands a recorded line to the void flow; never offers to edit it', async () => {
+  it('offers edit and hands a recorded line to the void flow', async () => {
     const { onVoid } = renderTable()
     await screen.findByText('Plomba')
 
     await userEvent.click(screen.getByRole('button', { name: /Amallar — Plomba/ }))
-    expect(screen.queryByRole('menuitem', { name: /Tahrirlash/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Tahrirlash/ })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('menuitem', { name: "O'chirish" }))
 
     expect(onVoid).toHaveBeenCalledWith(expect.objectContaining({ id: MOCK_PROCEDURES[0]?.id }))

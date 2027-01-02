@@ -107,5 +107,20 @@
     "paid": "Paid",
     "debt": "Debt",
     "empty": "Nobody owes the clinic anything."
+  },
+  "edit": {
+    "action": "Edit",
+    "title": "Edit payment",
+    "description": "Changing a payment changes the patient's balance. The previous values are kept in the payment's history.",
+    "amount": "Amount",
+    "method": "Method",
+    "date": "Date",
+    "notes": "Note",
+    "reason": "Reason for the change",
+    "reasonHint": "For example: wrong amount typed.",
+    "save": "Save changes",
+    "done": "Payment updated",
+    "failed": "The payment could not be updated. Try again.",
+    "forbidden": "Your role cannot edit this payment."
   }
 }

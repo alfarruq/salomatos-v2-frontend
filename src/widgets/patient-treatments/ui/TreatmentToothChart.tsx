@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Treatment } from '@/entities/treatment'
 import { treatmentQueries } from '@/entities/treatment'
+import { EditTreatmentDialog } from '@/features/treatment-edit'
 import {
   DentalChart,
   type DentalChartLabels,
@@ -44,6 +45,7 @@ export function TreatmentToothChart({
   const containerRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
   const [detailTreatment, setDetailTreatment] = useState<Treatment | null>(null)
+  const [editing, setEditing] = useState<Treatment | null>(null)
   const [selectedTooth, setSelectedTooth] = useState<string | null>(null)
 
   const summary = useMemo(() => summarizeTeeth(query.data ?? []), [query.data])
@@ -206,12 +208,28 @@ export function TreatmentToothChart({
           onOpenChange={(open) => {
             if (!open) setDetailTreatment(null)
           }}
+          onEdit={() => {
+            setEditing(detailTreatment)
+            setDetailTreatment(null)
+          }}
           onVoid={() => {
             onVoid(detailTreatment)
             setDetailTreatment(null)
           }}
           open
           treatment={detailTreatment}
+        />
+      )}
+
+      {editing === null ? null : (
+        <EditTreatmentDialog
+          clinicId={clinicId}
+          key={editing.id}
+          onOpenChange={(open) => {
+            if (!open) setEditing(null)
+          }}
+          open
+          treatment={editing}
         />
       )}
     </div>

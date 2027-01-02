@@ -107,5 +107,20 @@
     "paid": "To'langan",
     "debt": "Qarz",
     "empty": "Qarzdor bemorlar yo'q."
+  },
+  "edit": {
+    "action": "Tahrirlash",
+    "title": "To'lovni tahrirlash",
+    "description": "To'lovni o'zgartirish bemor balansini o'zgartiradi. Oldingi qiymatlar to'lov tarixida saqlanadi.",
+    "amount": "Summa",
+    "method": "Usul",
+    "date": "Sana",
+    "notes": "Izoh",
+    "reason": "O'zgartirish sababi",
+    "reasonHint": "Masalan: summa noto'g'ri kiritilgan.",
+    "save": "O'zgarishlarni saqlash",
+    "done": "To'lov yangilandi",
+    "failed": "To'lovni yangilab bo'lmadi. Qayta urinib ko'ring.",
+    "forbidden": "Sizning rolingiz bu to'lovni tahrirlay olmaydi."
   }
 }
